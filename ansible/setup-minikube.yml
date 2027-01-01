@@ -1,0 +1,29 @@
+---
+- name: Bootstrap Minikube e verifica prerequisiti DevOps
+  hosts: local
+  gather_facts: false
+  vars:
+    minikube_cpus: 2
+    minikube_memory: 4096
+  tasks:
+    - name: Verifica che Docker sia in esecuzione
+      ansible.builtin.command: docker info
+      changed_when: false
+
+    - name: Controlla lo stato di Minikube
+      ansible.builtin.command: minikube status
+      register: minikube_status
+      failed_when: false
+      changed_when: false
+
+    - name: Avvia Minikube se non è attivo
+      ansible.builtin.command: >
+        minikube start
+        --cpus={{ minikube_cpus }}
+        --memory={{ minikube_memory }}
+        --driver=docker
+      when: minikube_status.rc != 0
+
+    - name: Abilita metrics-server su Minikube
+      ansible.builtin.command: minikube addons enable metrics-server
+      changed_when: false

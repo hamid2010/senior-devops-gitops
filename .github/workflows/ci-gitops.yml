@@ -1,0 +1,85 @@
+name: CI & GitOps Update
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - "services/**"
+      - ".github/workflows/**"
+
+permissions:
+  contents: write
+  packages: write
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_PREFIX: ghcr.io/${{ github.repository_owner }}
+
+jobs:
+  build-scan-push:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [product-service, order-service]
+    steps:
+      - name: Checkout codice
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login a GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build immagine Docker (locale per Trivy)
+        uses: docker/build-push-action@v6
+        with:
+          context: ./services/${{ matrix.service }}
+          load: true
+          tags: ${{ env.IMAGE_PREFIX }}/${{ matrix.service }}:${{ github.sha }}
+
+      - name: Scansione vulnerabilità con Trivy
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ${{ env.IMAGE_PREFIX }}/${{ matrix.service }}:${{ github.sha }}
+          format: table
+          exit-code: '1'
+          ignore-unfixed: true
+          severity: 'CRITICAL'
+
+      - name: Push immagine su GHCR
+        uses: docker/build-push-action@v6
+        with:
+          context: ./services/${{ matrix.service }}
+          push: true
+          tags: |
+            ${{ env.IMAGE_PREFIX }}/${{ matrix.service }}:${{ github.sha }}
+            ${{ env.IMAGE_PREFIX }}/${{ matrix.service }}:latest
+
+  update-gitops-manifest:
+    needs: build-scan-push
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout codice
+        uses: actions/checkout@v4
+
+      - name: Installa Kustomize
+        uses: imranismail/setup-kustomize@v2
+
+      - name: Aggiorna tag immagine in k8s/overlays/dev
+        run: |
+          cd k8s/overlays/dev
+          kustomize edit set image ghcr.io/${{ github.repository_owner }}/product-service=ghcr.io/${{ github.repository_owner }}/product-service:${{ github.sha }}
+          kustomize edit set image ghcr.io/${{ github.repository_owner }}/order-service=ghcr.io/${{ github.repository_owner }}/order-service:${{ github.sha }}
+
+      - name: Commit e Push delle modifiche GitOps
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add k8s/overlays/dev/kustomization.yaml
+          git commit -m "chore(gitops): update images to ${{ github.sha }} [skip ci]" || exit 0
+          git push

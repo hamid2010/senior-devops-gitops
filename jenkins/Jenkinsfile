@@ -1,0 +1,49 @@
+pipeline {
+    agent any
+
+    environment {
+        IMAGE_TAG = "${env.GIT_COMMIT ? env.GIT_COMMIT.take(7) : 'latest'}"
+        REGISTRY  = "ghcr.io/TUO_USERNAME"
+    }
+
+    stages {
+        stage('Build Images') {
+            steps {
+                sh """
+                    docker build -t ${REGISTRY}/product-service:${IMAGE_TAG} ./services/product-service
+                    docker build -t ${REGISTRY}/order-service:${IMAGE_TAG} ./services/order-service
+                """
+            }
+        }
+
+        stage('Trivy Security Scan') {
+            steps {
+                sh """
+                    trivy image --exit-code 1 --severity CRITICAL --ignore-unfixed ${REGISTRY}/product-service:${IMAGE_TAG}
+                    trivy image --exit-code 1 --severity CRITICAL --ignore-unfixed ${REGISTRY}/order-service:${IMAGE_TAG}
+                """
+            }
+        }
+
+        stage('Push to Registry') {
+            when {
+                branch 'main'
+            }
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'ghcr-creds', usernameVariable: 'USER', passwordVariable: 'PASS')]) {
+                    sh """
+                        echo \$PASS | docker login ghcr.io -u \$USER --password-stdin
+                        docker push ${REGISTRY}/product-service:${IMAGE_TAG}
+                        docker push ${REGISTRY}/order-service:${IMAGE_TAG}
+                    """
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            sh "docker logout ghcr.io || true"
+        }
+    }
+}
