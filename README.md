@@ -1,90 +1,222 @@
-# 🚀 Senior DevOps & GitOps Microservices Platform
+🚀 Senior DevOps & GitOps Microservices Platform
 
-![Kubernetes](https://img.shields.io/badge/Kubernetes-Minikube-326CE5?logo=kubernetes&logoColor=white)
-![ArgoCD](https://img.shields.io/badge/GitOps-ArgoCD-EF7B4D?logo=argo&logoColor=white)
-![Terraform](https://img.shields.io/badge/IaC-Terraform-7B42BC?logo=terraform&logoColor=white)
-![Ansible](https://img.shields.io/badge/Automation-Ansible-EE0000?logo=ansible&logoColor=white)
-![GitHub Actions](https://img.shields.io/badge/CI-GitHub_Actions-2088FF?logo=githubactions&logoColor=white)
-![Jenkins](https://img.shields.io/badge/CI-Jenkins-D24939?logo=jenkins&logoColor=white)
-![Trivy](https://img.shields.io/badge/Security-Trivy-1904DA?logo=aquasecurity&logoColor=white)
-![Docker](https://img.shields.io/badge/Container-Docker-2496ED?logo=docker&logoColor=white)
-![FastAPI](https://img.shields.io/badge/Python-FastAPI-009688?logo=fastapi&logoColor=white)
+An end-to-end DevOps, DevSecOps and GitOps platform integrating infrastructure provisioning, configuration management, containerization, security scanning and automated CI/CD deployment on Kubernetes through ArgoCD.
 
-Progetto end-to-end di **DevOps, DevSecOps e GitOps** che integra provisioning dell'infrastruttura, gestione della configurazione, containerizzazione sicura, scansione delle vulnerabilità, pipeline CI/CD (sia cloud-native che self-hosted) e deploy automatico su **Kubernetes** tramite **ArgoCD**.
+!Kubernetes !GitOps !IaC !Automation !CI !Security !Docker !Python !FastAPI
 
----
+📌 Project Overview
 
-## 🏗️ Architettura del Sistema
+This project demonstrates a complete DevOps and GitOps workflow built around a containerized microservices architecture.
 
-```mermaid
-flowchart LR
-    subgraph Dev [Sviluppo & Codice]
-        A[Developer] -->|git push main| B[GitHub Repository]
-    end
+The platform integrates:
 
-    subgraph CI [CI & DevSecOps]
-        B --> C{GitHub Actions / Jenkins}
-        C -->|1. Build Multi-stage| D[Docker Images]
-        D -->|2. Vulnerability Scan| E[Trivy Security Scan]
-        E -->|3. Push Image| F[GHCR Container Registry]
-        E -->|4. Update Image Tag| G[k8s/overlays/dev/kustomization.yaml]
-        G -->|git commit & push| B
-    end
+Infrastructure as Code: Terraform and Helm.
+Configuration Management: Ansible.
+Containerization: Docker with multi-stage builds.
+Orchestration: Kubernetes (Minikube).
+CI/CD: GitHub Actions and Jenkins.
+DevSecOps: Trivy vulnerability scanning.
+GitOps: ArgoCD and Kustomize.
+Microservices: Python 3.12, FastAPI and HTTPX.
 
-    subgraph IaC [Provisioning & Config]
-        H[Ansible] -->|Bootstrap Cluster| I[Minikube / Kubernetes]
-        J[Terraform + Helm] -->|Namespaces & ArgoCD| I
-    end
+The goal is to automate the entire application lifecycle, from infrastructure provisioning to secure application deployment and continuous synchronization with Kubernetes.
 
-    subgraph CD [GitOps & Runtime]
-        B -->|Watch Repo| K[ArgoCD]
-        K -->|Auto Sync & Self-Heal| L[Namespace: dev-apps]
-        F -->|Image Pull| L
-        subgraph Services [Microservizi FastAPI]
-            M[order-service :8001] -->|HTTP DNS Interno| N[product-service :8000]
-        end
-        L --> Services
-    end
-```
+🏗️ System Architecture
 
----
+The architecture follows a modular approach, separating infrastructure provisioning, CI/CD automation, application services and GitOps deployment.
 
-## 🧩 Stack Tecnologico & Scelte Architetturali
-Area,Tecnologia,Ruolo nel Progetto
-Microservizi,"Python 3.12, FastAPI, httpx",Due servizi disaccoppiati (order-service interroga product-service via DNS interno K8s) con endpoint /health per liveness e readiness probes.
-Container,Docker (Multi-stage),Immagini minimali python:3.12-slim eseguite con utente non-root (uid 1000) per ridurre la superficie d'attacco.
-Security (DevSecOps),Trivy,Scansione automatica delle immagini Docker in pipeline per rilevare vulnerabilità CRITICAL.
-CI Cloud-Native,GitHub Actions,"Matrix build dei microservizi, scan Trivy, push su ghcr.io e commit automatico del nuovo tag Git SHA in Kustomize."
-CI Self-Hosted,Jenkins,"Jenkinsfile declarativo alternativo con build, scan Trivy e push su registry tramite credenziali sicure."
-Configuration Mgmt,Ansible,"Verifica prerequisiti Docker, avvio idempotente di Minikube e abilitazione di metrics-server."
-IaC,Terraform & Helm,"Provisioning dichiarativo dei namespace (argocd, dev-apps) e installazione di ArgoCD tramite Helm chart ufficiale."
-GitOps / CD,"Kubernetes, Kustomize, ArgoCD","Separazione base/overlays, sync automatico con prune: true e selfHeal: true."
+!System Architecture
 
+End-to-end architecture of the DevOps and GitOps platform.
+
+Architecture workflow
+Infrastructure provisioning: Terraform and Helm prepare the Kubernetes environment and required namespaces.
+Configuration management: Ansible automates prerequisites and Minikube configuration.
+Application containerization: Docker builds optimized images for the microservices.
+Continuous Integration: GitHub Actions executes build, security scanning and image publishing.
+Security validation: Trivy scans container images for vulnerabilities.
+GitOps deployment: Kustomize updates the deployment manifests with the new Git SHA.
+Continuous delivery: ArgoCD detects repository changes and synchronizes the desired state with Kubernetes.
+🧰 Technology Stack & Architectural Decisions
+Area	Technology	Purpose
+Application	Python 3.12	Microservices development
+API Framework	FastAPI	REST API implementation
+HTTP Client	HTTPX	Inter-service communication
+Containers	Docker	Multi-stage container builds
+Orchestration	Kubernetes / Minikube	Container orchestration
+Infrastructure	Terraform	Infrastructure provisioning
+Configuration	Ansible	Automated configuration
+Package Management	Helm	Kubernetes application installation
+CI/CD	GitHub Actions	Automated pipelines
+CI/CD Alternative	Jenkins	Self-hosted pipeline
+Security	Trivy	Vulnerability scanning
+GitOps	ArgoCD	Continuous deployment
+Configuration	Kustomize	Kubernetes manifests management
+Key architectural decisions
+
+1. Microservices architecture
+
+Two independent services communicate through internal Kubernetes DNS:
+
+order-service – Port 8001.
+product-service – Port 8000.
+
+Both expose a /health endpoint for health checks and readiness probes.
+
+2. Secure containerization
+
+Docker multi-stage builds.
+Minimal Python images.
+Non-root execution (UID 1000).
+Reduced container attack surface.
+
+3. DevSecOps integration
+
+Trivy performs automated vulnerability scanning during the CI pipeline, identifying critical vulnerabilities before image publication.
+
+4. GitOps deployment
+
+ArgoCD continuously monitors the Git repository and reconciles the Kubernetes cluster with the declared configuration.
+
+Kustomize manages environment-specific overlays, while ArgoCD uses automated synchronization and self-healing.
+
+🔄 CI/CD Pipeline
+GitHub Actions
+
+The primary CI/CD workflow implements the following stages:
+
+Build Docker images.
+Scan images using Trivy.
+Push validated images to GitHub Container Registry (GHCR).
+Update Kubernetes manifests with the new Git SHA.
+Trigger GitOps synchronization through ArgoCD.
+Jenkins (Alternative Pipeline)
+
+A self-hosted Jenkins pipeline is also available as an alternative CI/CD implementation.
+
+It covers:
+
+Automated build.
+Trivy security scanning.
+Image publishing to GHCR.
+🔐 Security & DevSecOps
+
+Security is integrated throughout the application lifecycle.
+
+Security Measure	Implementation
+Container hardening	Multi-stage Docker builds
+Least privilege	Non-root container user
+Vulnerability scanning	Trivy
+CI/CD security gate	Automated image scanning
+Kubernetes health	Health and readiness probes
+GitOps consistency	ArgoCD self-healing
+☸️ Infrastructure Provisioning
+
+Infrastructure automation is divided into two main components.
+
+Ansible
+
+Ansible handles:
+
+Docker prerequisites verification.
+Idempotent Minikube installation and configuration.
+Metrics Server installation and enablement.
+Terraform & Helm
+
+Terraform provisions the Kubernetes namespaces:
+
+argocd
+dev-apps
+
+Helm installs ArgoCD using its official chart.
+
+📂 Repository Structure
+text
 senior-devops-gitops/
-├── .github/workflows/
-│   └── ci-gitops.yml              # Pipeline GitHub Actions (Build, Trivy, Push, GitOps update)
+│
+├── .github/
+│   └── workflows/
+│       └── ci-gitops.yml
+│
+├── ci-gitops.yml
+│
 ├── ansible/
-│   ├── inventory.ini              # Inventory locale
-│   └── setup-minikube.yml         # Playbook di bootstrap Minikube
+│   ├── inventory.ini
+│   ├── setup-minikube.yml
+│   └── playbook.yml
+│
 ├── jenkins/
-│   └── Jenkinsfile                # Pipeline CI alternativa per Jenkins
+│   └── Jenkinsfile
+│
 ├── k8s/
 │   ├── argocd/
-│   │   └── application.yaml       # Manifest ArgoCD Application (GitOps)
+│   │   └── application.yaml
+│   │
 │   ├── base/
 │   │   ├── kustomization.yaml
 │   │   ├── order-deploy.yaml
 │   │   ├── order-svc.yaml
 │   │   ├── product-deploy.yaml
 │   │   └── product-svc.yaml
-│   └── overlays/dev/
-│       └── kustomization.yaml     # Overlay ambiente dev (aggiornato dalla CI)
+│   │
+│   └── overlays/
+│       └── dev/
+│           └── kustomization.yaml
+│
 ├── services/
-│   ├── order-service/             # Microservizio Ordini (porta 8001)
-│   └── product-service/           # Microservizio Prodotti (porta 8000)
+│   ├── order-service/
+│   │   ├── main.py
+│   │   └── Dockerfile
+│   │
+│   └── product-service/
+│       ├── main.py
+│       └── Dockerfile
+│
 ├── terraform/
-│   ├── main.tf                    # Provider K8s/Helm, namespaces e release ArgoCD
+│   ├── main.tf
+│   ├── providers.tf
 │   ├── outputs.tf
 │   └── variables.tf
-├── docker-compose.yml             # Avvio locale rapido senza Kubernetes
+│
+├── docker-compose.yml
+│
 └── README.md
+
+🚀 Getting Started
+Prerequisites
+Docker
+Kubernetes / Minikube
+kubectl
+Terraform
+Helm
+Ansible
+Git
+Local execution with Docker Compose
+
+For a quick local execution without Kubernetes:
+
+bash
+docker compose up --build
+
+Kubernetes deployment
+
+The infrastructure and application deployment are managed through the Ansible, Terraform, Helm and GitOps workflows described above.
+
+🎯 Project Objectives
+
+This project demonstrates practical experience with:
+
+Infrastructure as Code.
+Configuration Management.
+Containerization and Kubernetes.
+CI/CD pipeline automation.
+DevSecOps and vulnerability management.
+GitOps principles.
+Declarative Kubernetes deployments.
+Microservices architecture.
+Infrastructure and application automation.
+👨‍💻 Author
+
+Hamid El Hailarouchi
+
+Senior DevOps & GitOps Microservices Platform
