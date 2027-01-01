@@ -2,9 +2,11 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: dev-apps
 resources:
-  - ../../base
+- ../../base
 images:
-  - name: ghcr.io/hamid2010/product-service
-    newTag: latest
-  - name: ghcr.io/hamid2010/order-service
-    newTag: latest
+- name: ghcr.io/hamid2010/order-service
+  newName: ghcr.io/hamid2010/order-service
+  newTag: 2475f77d8698142b46b24f597e81319fa308a5a1
+- name: ghcr.io/hamid2010/product-service
+  newName: ghcr.io/hamid2010/product-service
+  newTag: 2475f77d8698142b46b24f597e81319fa308a5a1
