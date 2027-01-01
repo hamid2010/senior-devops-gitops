@@ -47,8 +47,6 @@ flowchart LR
     end
 ```
 
----
-
 ## 🧩 Stack Tecnologico & Scelte Architetturali
 Area,Tecnologia,Ruolo nel Progetto
 Microservizi,"Python 3.12, FastAPI, httpx",Due servizi disaccoppiati (order-service interroga product-service via DNS interno K8s) con endpoint /health per liveness e readiness probes.
