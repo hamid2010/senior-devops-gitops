@@ -47,8 +47,7 @@ flowchart LR
     end
 ```
 
-## 🧩 Stack Tecnologico & Scelte Architetturali
-Area,Tecnologia,Ruolo nel Progetto
+ Area,Tecnologia,Ruolo nel Progetto
 Microservizi,"Python 3.12, FastAPI, httpx",Due servizi disaccoppiati (order-service interroga product-service via DNS interno K8s) con endpoint /health per liveness e readiness probes.
 Container,Docker (Multi-stage),Immagini minimali python:3.12-slim eseguite con utente non-root (uid 1000) per ridurre la superficie d'attacco.
 Security (DevSecOps),Trivy,Scansione automatica delle immagini Docker in pipeline per rilevare vulnerabilità CRITICAL.
@@ -57,32 +56,3 @@ CI Self-Hosted,Jenkins,"Jenkinsfile declarativo alternativo con build, scan Triv
 Configuration Mgmt,Ansible,"Verifica prerequisiti Docker, avvio idempotente di Minikube e abilitazione di metrics-server."
 IaC,Terraform & Helm,"Provisioning dichiarativo dei namespace (argocd, dev-apps) e installazione di ArgoCD tramite Helm chart ufficiale."
 GitOps / CD,"Kubernetes, Kustomize, ArgoCD","Separazione base/overlays, sync automatico con prune: true e selfHeal: true."
-
-senior-devops-gitops/
-├── .github/workflows/
-│   └── ci-gitops.yml              # Pipeline GitHub Actions (Build, Trivy, Push, GitOps update)
-├── ansible/
-│   ├── inventory.ini              # Inventory locale
-│   └── setup-minikube.yml         # Playbook di bootstrap Minikube
-├── jenkins/
-│   └── Jenkinsfile                # Pipeline CI alternativa per Jenkins
-├── k8s/
-│   ├── argocd/
-│   │   └── application.yaml       # Manifest ArgoCD Application (GitOps)
-│   ├── base/
-│   │   ├── kustomization.yaml
-│   │   ├── order-deploy.yaml
-│   │   ├── order-svc.yaml
-│   │   ├── product-deploy.yaml
-│   │   └── product-svc.yaml
-│   └── overlays/dev/
-│       └── kustomization.yaml     # Overlay ambiente dev (aggiornato dalla CI)
-├── services/
-│   ├── order-service/             # Microservizio Ordini (porta 8001)
-│   └── product-service/           # Microservizio Prodotti (porta 8000)
-├── terraform/
-│   ├── main.tf                    # Provider K8s/Helm, namespaces e release ArgoCD
-│   ├── outputs.tf
-│   └── variables.tf
-├── docker-compose.yml             # Avvio locale rapido senza Kubernetes
-└── README.md
