@@ -4,7 +4,7 @@ namespace: dev-apps
 resources:
   - ../../base
 images:
-  - name: ghcr.io/TUO_USERNAME/product-service
+  - name: ghcr.io/hamid2010/product-service
     newTag: latest
-  - name: ghcr.io/TUO_USERNAME/order-service
+  - name: ghcr.io/hamid2010/order-service
     newTag: latest

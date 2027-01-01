@@ -19,7 +19,7 @@ spec:
         runAsUser: 1000
       containers:
         - name: product-service
-          image: ghcr.io/TUO_USERNAME/product-service:latest
+          image: ghcr.io/hamid2010/product-service:latest
           ports:
             - containerPort: 8000
           resources:

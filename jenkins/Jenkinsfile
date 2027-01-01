@@ -3,7 +3,7 @@ pipeline {
 
     environment {
         IMAGE_TAG = "${env.GIT_COMMIT ? env.GIT_COMMIT.take(7) : 'latest'}"
-        REGISTRY  = "ghcr.io/TUO_USERNAME"
+        REGISTRY  = "ghcr.io/hamid2010"
     }
 
     stages {
